@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172b3a">
+<meta name="description" content="Confere Substratos — conferência de bobinas, sobras e requisições BOPP.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<title>Confere Substratos | TOTALFLEX</title>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="assets/logo-totalflex.webp" alt="TOTALFLEX Embalagens"><div><strong>CONFERE SUBSTRATOS</strong><small>CONTROLE DE BOBINAS E REQUISIÇÕES</small></div></div>
+  <div class="top-actions"><span id="connection" class="connection">● Local</span><button class="btn btn-light" id="installBtn" hidden>Instalar aplicativo</button></div>
+</header>
+<main class="shell">
+  <section class="page-heading">
+    <div><span class="eyebrow">OPERAÇÃO INDUSTRIAL</span><h1>Controle diário de materiais</h1><p>Uma programação alimenta a conferência, as solicitações e as requisições.</p></div>
+    <div class="date-card"><label for="programDate">DATA DA PROGRAMAÇÃO</label><input id="programDate" type="date"></div>
+  </section>
+  <section class="import-panel">
+    <div class="import-copy"><div class="import-icon">⇧</div><div><strong>Importar programação de impressão</strong><p>Selecione o Excel exportado. O sistema identifica as máquinas e distribui os dados nas três abas.</p></div></div>
+    <div class="import-actions"><input type="file" id="scheduleFile" accept=".xlsx,.xls,.csv"><button class="btn btn-primary" id="importBtn">Importar programação</button></div>
+    <div id="importStatus" class="status-line">Nenhuma programação carregada nesta data.</div>
+  </section>
+  <nav class="tabs" aria-label="Seções do aplicativo">
+    <button class="tab active" data-tab="conferencia"><span>01</span> Bobinas e sobras</button>
+    <button class="tab" data-tab="materiais"><span>02</span> Solicitação de BOPP</button>
+    <button class="tab" data-tab="requisicao"><span>03</span> Requisição para imprimir</button>
+    <button class="tab" data-tab="historico"><span>04</span> Histórico</button>
+  </nav>
+
+  <section id="tab-conferencia" class="tab-panel active">
+    <div class="section-head"><div><span class="eyebrow">CONFERÊNCIA DE ENTREGA</span><h2>Programação por máquina</h2><p>Registre presença, peso recebido e sobras encontradas.</p></div><div class="summary-pills"><span id="ordersCount">0 OFs</span><span id="presentCount">0 entregues</span></div></div>
+    <div id="machineGroups" class="machine-groups"><div class="empty-state">Importe uma programação para visualizar as máquinas.</div></div>
+    <div class="subsection">
+      <div class="section-head compact"><div><span class="eyebrow">CONTROLE DE SOBRAS</span><h2>Sobras pendentes</h2><p>As sobras permanecem no histórico de origem e reaparecem para conferência no próximo dia.</p></div></div>
+      <div id="leftoversList"></div>
+      <form id="leftoverForm" class="inline-form">
+        <label>Máquina<select id="leftMachine" required><option value="">Selecione</option></select></label>
+        <label>Substrato<input id="leftSub" placeholder="Ex.: PE" required></label>
+        <label>Largura (mm)<input id="leftWidth" type="number" min="1" required></label>
+        <label>Espessura<input id="leftThickness" placeholder="Ex.: 0,040" required></label>
+        <label>Peso (kg)<input id="leftWeight" type="number" min="0.01" step="0.01" required></label>
+        <label>OF de origem<input id="leftOF" placeholder="Opcional"></label>
+        <button class="btn btn-primary" type="submit">Registrar sobra</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="tab-materiais" class="tab-panel">
+    <div class="section-head"><div><span class="eyebrow">MATERIAIS AGRUPADOS</span><h2>Solicitação de BOPP</h2><p>Agrupa somente máquina + substrato + largura + espessura iguais. Cada OF e descrição continuam identificadas.</p></div><div class="summary-pills"><span id="groupsCount">0 pedidos</span></div></div>
+    <div id="materialGroups"><div class="empty-state">Importe a programação para montar os pedidos.</div></div>
+  </section>
+
+  <section id="tab-requisicao" class="tab-panel">
+    <div class="section-head"><div><span class="eyebrow">DOCUMENTO DE REQUISIÇÃO</span><h2>Requisição de BOPP</h2><p>Confira os pedidos do dia, consulte requisições anteriores e imprima em papel ou PDF.</p></div><div class="print-actions"><button class="btn btn-outline" id="printBtn">Imprimir / Salvar PDF</button></div></div>
+    <div class="document-preview" id="printArea">
+      <div class="doc-header">
+        <img src="assets/logo-totalflex.webp" alt="TOTALFLEX Embalagens" class="doc-logo">
+        <div class="doc-title"><strong>REQUISIÇÃO DE BOPP</strong><span>PROGRAMAÇÃO DE IMPRESSÃO</span></div>
+        <div class="doc-control"><strong>CL-IMP-05</strong><span>VER 00</span><span>17/12/2024</span></div>
+      </div>
+      <div class="doc-meta"><span>DATA DA SOLICITAÇÃO: <b id="docDate">—</b></span><span>PROGRAMAÇÃO: <b id="docProgram">—</b></span></div>
+      <div id="requisitionTable"><div class="empty-state">Os pedidos confirmados aparecerão aqui.</div></div>
+      <div class="doc-footer"><strong>TOTAL GERAL: <span id="docTotal">0,00 kg</span></strong></div>
+    </div>
+    <div class="subsection">
+      <div class="section-head compact"><div><span class="eyebrow">ARQUIVO DE REQUISIÇÕES</span><h2>Histórico de BOPP</h2><p>As requisições ficam guardadas por data, mesmo após importar uma nova programação.</p></div></div>
+      <div id="boppHistory"></div>
+    </div>
+  </section>
+
+  <section id="tab-historico" class="tab-panel">
+    <div class="section-head"><div><span class="eyebrow">REGISTROS ARQUIVADOS</span><h2>Histórico diário</h2><p>Consulte programações, conferências, sobras e requisições anteriores.</p></div></div>
+    <div id="dayHistory"></div>
+  </section>
+</main>
+
+<dialog id="requestDialog" class="modal">
+  <form method="dialog" id="requestForm">
+    <div class="modal-head"><div><span class="eyebrow">CONFIRMAR SOLICITAÇÃO</span><h2>Conferir peso do pedido</h2></div><button class="icon-btn" value="cancel" aria-label="Fechar">×</button></div>
+    <div id="requestDetails" class="request-details"></div>
+    <label>Peso solicitado (kg)<input id="requestWeight" type="number" min="0.01" step="0.01" required></label>
+    <p class="helper">O peso pode ser ajustado antes de enviar. As OFs e descrições serão preservadas no pedido.</p>
+    <div class="modal-actions"><button class="btn btn-outline" value="cancel">Cancelar</button><button class="btn btn-primary" id="confirmRequest" value="default">Adicionar à requisição</button></div>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body></html>

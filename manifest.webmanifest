@@ -1,0 +1,16 @@
+{
+  "name": "Confere Substratos TOTALFLEX",
+  "short_name": "Confere Substratos",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f8",
+  "theme_color": "#172b3a",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

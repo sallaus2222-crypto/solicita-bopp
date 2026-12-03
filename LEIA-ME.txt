@@ -1,0 +1,49 @@
+CONFERE SUBSTRATOS — TOTALFLEX
+================================
+
+CONTEÚDO
+- Três áreas operacionais: Bobinas e sobras; Solicitação de BOPP; Requisição para imprimir.
+- Uma importação da programação Excel alimenta as três áreas.
+- Histórico diário e histórico permanente das requisições BOPP.
+- Sobras ficam registradas na data de origem e reaparecem como pendentes até serem marcadas como utilizadas.
+- A requisição tem logo TOTALFLEX com área de 5,50 cm x 1,70 cm, código CL-IMP-05, VER 00 e data documental 17/12/2024.
+
+COMO EXECUTAR
+1. Extraia o ZIP.
+2. Abra a pasta no VS Code.
+3. Inicie um servidor local (ex.: extensão Live Server) ou publique os arquivos em GitHub Pages/servidor HTTPS.
+4. Abra o endereço no navegador.
+5. Importe o Excel exportado da programação.
+
+IMPORTAÇÃO
+O leitor percorre as abas da pasta de trabalho até encontrar uma com linhas de OF, ignorando abas de gráfico ou auxiliares sem programação (nesta planilha, a aba de produção é Plan1). Ele reconhece os cabeçalhos ORDEM, SUB., TINTA, LARG., ESP., OF, PRODUTO, CORES, CAMISA, QUANT (KG), METROS e TEMPO PREVISTO. Também identifica os marcadores nos dois formatos encontrados: “MAQUINA:01 F2MC” e “MÁQUINA 03: F2MC”. A data DATA: dd/mm/aaaa no cabeçalho da máquina passa a ser a data da programação.
+
+Teste com a planilha real “PROGRAMAÇÃO IMPRESSAO MÁQUINAS - 02-12-26.xlsx”: 71 linhas de itens, contendo 93 códigos de OF, na data 02/12/2026. O campo OF pode trazer vários códigos separados por barras; todos são preservados e o peso da linha não é multiplicado. A planilha inclui cinco blocos de máquinas; o bloco sem itens também é mostrado.
+ARMAZENAMENTO E LIMITAÇÕES IMPORTANTES
+- Os dados ficam no IndexedDB do navegador/dispositivo. Não há servidor central, login ou sincronização automática entre computadores nesta versão. Os dados ficam no dispositivo e no perfil do navegador onde foram registrados.
+- Não limpe os dados do navegador nem desinstale o perfil do navegador sem exportar/guardar os dados. Faça backup periódico do perfil ou solicite uma próxima versão com exportação/importação de backup.
+- A leitura de Excel usa SheetJS via CDN e, portanto, precisa de internet para carregar a biblioteca na primeira abertura/sempre que o cache externo não estiver disponível. O restante da aplicação funciona offline depois de carregado.
+- Impressão: o cabeçalho foi montado com base nas informações fornecidas na conversa. Para garantir reprodução idêntica de todas as células, mesclagens e dimensões da planilha original de requisição, será necessário comparar com o arquivo XLSX original, que não estava disponível no ambiente desta geração.
+- Este pacote é uma primeira versão funcional para testes operacionais. Valide a importação com cópia da programação antes de usar em produção.
+
+REGRAS
+- Cada OF é individual na programação.
+- Agrupa somente quando máquina, substrato, largura e espessura são iguais.
+- Mantém todas as OFs e descrições no pedido agrupado.
+- Uma OF solicitada não pode ser solicitada novamente na mesma data.
+- A requisição e o histórico de BOPP são mantidos por data.
+
+VALIDAÇÃO DE IMPORTAÇÃO — PLANILHA 02/12/2026
+- Aba utilizada: Plan1 (primeira aba com linhas de OF; abas de gráfico são ignoradas).
+- Data identificada automaticamente: 02/12/2026.
+- Máquina 01 F2MC: 19 linhas, 22 códigos de OF, 16.970 kg.
+- Máquina 02 F2MC: 0 linhas, 0 códigos de OF, 0 kg (bloco identificado e mostrado vazio).
+- Máquina 03 F2MC: 21 linhas, 26 códigos de OF, 12.645 kg.
+- Máquina 04 FPLUS 01: 15 linhas, 20 códigos de OF, 19.455 kg.
+- Máquina 05 FPLUS 02: 16 linhas, 25 códigos de OF, 11.804,8 kg.
+- Total: 71 linhas, 93 códigos de OF e 60.874,8 kg.
+- Agrupamento testado: 44 combinações de máquina/substrato/largura/espessura; 13 combinações reúnem mais de uma linha da programação.
+- Exemplo validado: Máquina 01, PE, largura 915, espessura 0,040: 5 linhas, 5 OFs e 4.000 kg.
+
+ATUALIZAÇÃO SOBRE A VERSÃO ANTERIOR
+Extraia esta versão e substitua os arquivos da versão anterior. O service worker foi atualizado para renovar os arquivos em cache. O banco IndexedDB mantém o mesmo nome e estrutura, portanto a atualização de arquivos não apaga os registros locais existentes. Por segurança, mantenha cópia dos dados do navegador.
